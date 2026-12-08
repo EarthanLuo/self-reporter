@@ -1,0 +1,88 @@
+# self-reporter
+
+对照需求清单做项目进度汇报：清单是主体，git 提交只是证据。脚本负责采集、绑定与排版，agent 负责写叙述，最终产出 Markdown 进度报告、一页式简报（可导出 PDF）与纯 git 活动视图。
+
+不调用任何 LLM API —— 模型能力来自运行它的 harness（pi / Claude Code / Codex 等），本仓库只提供 CLI 与操作契约。
+
+## 它解决什么
+
+- 不是"提交流水账"，而是"对照需求说清楚：哪些做完了、现在做到哪、卡在哪、下一步做什么"。
+- 需求项与 git 证据通过路径 glob 绑定，报告里的每个判断都能追溯到具体改动。
+- 两份产物面向两类读者：`report` 按需求逐条摆证据；`brief` 只留结论、关键进展、风险与下一步，可一键导出 A4 一页 PDF。
+
+## 安装
+
+需要 Python ≥ 3.11、git。PDF 导出使用本机 Edge/Chrome 的无头打印，**没有额外依赖**。
+
+```bash
+git clone <this repo> && cd self-reporter
+uv sync
+uv run self-reporter init            # 生成 ~/.self-reporter/config.toml
+uv run self-reporter config          # 检查作者过滤与扫描范围
+uv tool install --editable .         # 可选：把 self-reporter 装到 PATH
+uv run self-reporter install-skill   # 可选：把 SKILL.md 装到 ~/.agents/skills/
+```
+
+## 快速开始
+
+```bash
+# 1) 建清单：从需求文档抽条目（- [ ] 列表 / 编号列表 / "（验收：…）" 都会被识别）
+self-reporter plan new demo --title "演示项目" --repos /path/to/repo --from 需求.md
+self-reporter plan show demo
+
+# 2) 给需求绑证据路径（相对仓库根的 glob：src/**、src/*.py、*.md）
+self-reporter plan set demo R1 --paths "src/**" --status doing --note "接口已通"
+
+# 3) 取证据：每个需求项匹配到的提交与未提交改动
+self-reporter status demo --days 14
+
+# 4) 出详细报告（--from 复用上面的证据快照，状态永远取当前清单）
+self-reporter report demo --from <快照路径> --summary 摘要.md
+
+# 5) 出一页简报 + PDF
+self-reporter guide --kind brief > body.md
+self-reporter brief demo --body body.md --pdf
+```
+
+产物默认落在 `~/.self-reporter/`：
+
+```
+plans/<清单>.yaml                   需求清单（ID 即顺位，插入自动重编号）
+reports/<清单>/<日期>-progress.md    详细报告
+reports/<清单>/<日期>-brief.md      一页简报（同名 .html / .pdf）
+work/collect-*.json                 证据快照
+```
+
+## 数据与隐私
+
+- 清单、报告、笔记、快照全部只写在本机 `~/.self-reporter/`（可用 `[report] data_dir` 改），**不回传任何数据**，也不联网。
+- 采集只读 git：`git log`、`git status`、`git diff --numstat`。不写仓库、不切分支、不 stash、不改 git 配置。
+- 默认忽略依赖/构建产物/IDE 元数据/锁文件/AOCI 台账文件，以及标题匹配 `[filters].ignore_commits` 的台账提交。
+- 导出 PDF 只调用本机浏览器把本地 HTML 打印成文件。
+- 仓库里的 `config.toml` 是模板，不含任何个人身份或本机路径；真实配置在 `~/.self-reporter/config.toml`。
+
+## 命令一览
+
+`plan`（需求清单）、`status`（证据）、`report`（详细报告）、`brief`（一页简报）、`export`（md → PDF）、`guide`（摘要骨架）、`digest` / `collect` / `build`（纯 git 活动视图）、`notes`（随手笔记）、`repos` / `config` / `init` / `install-skill`。
+
+细节与写作口径见 [SKILL.md](SKILL.md) 与 [AGENTS.md](AGENTS.md)。
+
+## 结构
+
+```
+self_reporter/
+  plan.py       需求清单模型、导入、顺位编号
+  evidence.py   需求项 ↔ 提交/未提交改动的路径绑定
+  progress.py   详细报告与证据摘要
+  brief.py      一页简报
+  export.py     Markdown → HTML → PDF（本机浏览器无头打印）
+  gitcollect.py 仓库发现、git 采集、噪音与台账过滤
+  builder.py    纯 git 活动报告
+  notes.py      随手笔记
+  cli.py        命令行入口
+tests/          63 个 unittest（标准库）
+```
+
+## 许可
+
+[MIT](LICENSE)

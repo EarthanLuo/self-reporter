@@ -1,0 +1,25 @@
+# self-reporter 配置模板（`init` 会复制到 ~/.self-reporter/config.toml）。
+# 运行时只读 SELF_REPORTER_CONFIG 或 ~/.self-reporter/config.toml，不读当前目录的文件。
+
+[author]
+# 你的 git 身份（name 或 email 都匹配，可用 * 通配）。
+# 留空时按每个仓库的有效 git 配置（本地优先于全局）user.email → user.name 过滤；
+# 仓库也没有身份时才收集全部作者，并在报告里给警告。
+names = []
+
+[scan]
+# 在这些目录下自动发现仓库（含 .git 的子目录）
+roots = []
+# 额外的显式仓库路径
+repos = []
+max_depth = 2
+
+[report]
+# 笔记、清单、报告、中间数据都放在这里
+data_dir = "~/.self-reporter"
+# digest 中每个仓库最多列出的提交数；完整数据始终写入 JSON
+max_commits_per_repo = 30
+
+[filters]
+# 扫描时忽略的提交标题（正则），默认忽略 AOCI 台账类提交
+ignore_commits = ["^AOCI\\b"]
