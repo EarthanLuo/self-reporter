@@ -25,7 +25,16 @@ def default_binary() -> Path:
     return REPO / "dist" / name
 
 
+def _force_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    _force_utf8_stdio()
     args = list(sys.argv[1:] if argv is None else argv)
     binary = Path(args[0]) if args else default_binary()
     if not binary.is_file():

@@ -19,7 +19,16 @@ import sys
 from pathlib import Path
 
 
+def _force_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main() -> int:
+    _force_utf8_stdio()
     if importlib.util.find_spec("PyInstaller") is None:
         print(
             "PyInstaller 未安装。请运行：uv run --with pyinstaller python scripts/build_binary.py",
