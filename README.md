@@ -75,6 +75,29 @@ uv run --with pyinstaller python scripts/build_binary.py
 
 产物在 `dist/self-reporter.exe`（Windows）或 `dist/self-reporter`（Linux）。
 
+## 给 agent 的安装提示词
+
+把下面这段直接复制粘贴给支持本机命令执行的 agent（pi、Claude Code、Codex 等），它会自动完成安装：
+
+```text
+帮我在这台机器上安装并配置 self-reporter，尽量一次做完，不需要我手动操作。
+
+1. 判断当前系统是 Windows 还是 Linux。
+2. 从 https://api.github.com/repos/EarthanLuo/self-reporter/releases/latest 获取最新版本，下载对应产物：
+   - Windows：self-reporter.exe
+   - Linux：self-reporter
+   下载后放到固定目录（确保目录存在）：
+   - Windows：%USERPROFILE%\self-reporter\self-reporter.exe
+   - Linux：~/.local/bin/self-reporter，并 chmod +x
+   如果 GitHub 下载失败，改用 `uv tool install git+https://github.com/EarthanLuo/self-reporter.git`。
+3. 用安装后的完整路径运行 `init` 生成默认配置，保留默认报告目录 ~/self-reporter/reports。
+4. 用完整路径运行 `install-skill`，把 SKILL.md 安装到 ~/.agents/skills/self-reporter/。
+5. 用完整路径运行 `config` 确认配置生效，并确认 ~/.agents/skills/self-reporter/SKILL.md 存在。
+6. 最后告诉我可执行文件路径、报告目录路径，以及是否安装成功；然后读取已安装的 SKILL.md 并按其中的流程工作。
+
+注意：不要 clone 源码仓库，不要使用 sudo 或管理员权限，不要修改我的项目仓库或 git 配置。
+```
+
 ## 快速开始
 
 ```bash
