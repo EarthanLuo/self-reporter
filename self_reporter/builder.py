@@ -166,6 +166,6 @@ def _unquote_path(path: str) -> str:
     return path
 
 
-def report_path(cfg_data_dir: Path, col: Collection) -> Path:
+def report_path(cfg_data_dir: Path, col: Collection, reports_dir: Path | None = None) -> Path:
     name = f"{col.date}-{col.period}.md"
-    return cfg_data_dir / "reports" / name
+    return (reports_dir or (cfg_data_dir / "reports")) / name

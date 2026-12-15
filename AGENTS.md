@@ -17,6 +17,7 @@ uv run self-reporter install-skill   # 把 SKILL.md 装到 ~/.agents/skills/self
 自检闭环：
 
 ```bash
+uv run self-reporter init --reports-dir <报告目录>   # 首次使用先定报告目录
 uv run self-reporter plan new demo --title 演示 --repos <你的项目目录> --from <需求文档.md>
 uv run self-reporter plan set demo R1 --status done --paths "src/**" --note "已打通"
 uv run self-reporter status demo --days 14
@@ -50,7 +51,7 @@ self_reporter/
 
 ```
 plans/<name>.yaml                 需求清单（可手改，建议用 plan 子命令改）
-reports/<name>/<date>-progress.md  进度报告（主产物，按需求逐条摆证据）
+reports/<name>/<date>-progress.md  进度报告（主产物，按需求逐条摆证据；根目录可用 reports_dir 改）
 reports/<name>/<date>-brief.md    一页式简报（可导出同名 .html / .pdf）
 reports/<date>-{day,week}.md       纯活动报告（辅助）
 notes.jsonl                        随手笔记
@@ -59,6 +60,7 @@ work/collect-*.json                证据快照
 
 ## 关键约定
 
+- **首次使用先定报告目录**：`SKILL.md` 要求 agent 在首次使用（或 `config` 显示报告目录“默认，未指定”）时先问用户报告放哪，再 `init --reports-dir <路径>` 写入 `[report].reports_dir`；留空则落 `data_dir/reports`。`report`/`brief`/`build` 都读该目录。
 - **简报与报告是两种读者**：`brief` 输出结论/关键进展/风险/下一步 + 「进度一览」表（事项 / 进度 / 备注，状态用待交付 / 推进中 / 待启动 / 受阻（交付由需求方评估，"做完了"只写"待交付"）；完成项备注固定为"代码已完成；<暴露的问题>"，不写测试完成度），代码层保证不串入提交号与文件路径；`report` 保留完整证据。PDF 依赖本机 Edge/Chrome 的 `--print-to-pdf`，找不到浏览器时会保留 HTML 并给出提示。
 - **`report --from` 只复用证据快照**，状态、验收、备注永远取当前清单；改完状态不必重新采集。
 - **清单是主体，证据是辅证**。报告章节顺序固定为：概览 → 状态总表 → 已完成 → 进行中 → 受阻 → 未开始 → 未归类改动。不要退化成按仓库的提交流水账。

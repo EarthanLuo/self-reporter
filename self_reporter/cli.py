@@ -3,13 +3,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import sys
 from datetime import date, timedelta
 from pathlib import Path
 
 from . import brief, builder, evidence, export, gitcollect, progress
 from . import plan as plan_mod
-from .config import ConfigError, load_config, write_default_config
+from .config import ConfigError, load_config, resource_path, set_reports_dir, write_default_config
 from .notes import NoteStore
 
 SKELETONS = {
@@ -85,10 +86,17 @@ def _print_notes(notes) -> None:
 
 def cmd_init(args) -> int:
     target = write_default_config(Path(args.path).expanduser() if args.path else None)
+    if getattr(args, "reports_dir", None):
+        target = set_reports_dir(args.reports_dir, Path(args.path).expanduser() if args.path else None)
     print(f"配置: {target}")
     cfg = load_config()
     cfg.ensure_dirs()
     print(f"数据目录: {cfg.report.data_dir}")
+    if cfg.report.reports_dir:
+        print(f"报告目录: {cfg.reports_dir}（来自配置）")
+    else:
+        print(f"报告目录: {cfg.reports_dir}（默认，未指定）")
+        print("提示: 用 `self-reporter init --reports-dir <路径>` 指定后续报告的存放目录。")
     if not cfg.author.names:
         print("提示: 在配置的 [author].names 里填你的 git name/email，否则会收集所有人的提交。")
     return 0
@@ -166,6 +174,10 @@ def cmd_config(args) -> int:
     cfg = load_config()
     print(f"配置文件: {cfg.source or '（未找到，使用默认值）'}")
     print(f"数据目录: {cfg.report.data_dir}")
+    if cfg.report.reports_dir:
+        print(f"报告目录: {cfg.reports_dir}（来自配置）")
+    else:
+        print(f"报告目录: {cfg.reports_dir}（默认，未指定）")
     print(f"作者过滤: {', '.join(cfg.author.names) if cfg.author.names else '（不过滤，全部作者）'}")
     print(f"扫描根: {', '.join(str(r) for r in cfg.scan.roots) or '（无）'}")
     print(f"显式仓库: {', '.join(str(r) for r in cfg.scan.repos) or '（无）'}")
@@ -255,7 +267,7 @@ def _collect_and_write(args, summary: str | None, col) -> Path:
     cfg = load_config(required=True)
     notes = [] if args.no_notes else _store(cfg).between(col.start_date, col.date)
     text = builder.render_report(col, notes, summary)
-    target = builder.report_path(cfg.report.data_dir, col)
+    target = builder.report_path(cfg.report.data_dir, col, cfg.reports_dir)
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists() and not args.force:
         raise SystemExit(f"报告已存在: {target}（加 --force 覆盖）")
@@ -586,17 +598,25 @@ def cmd_export(args) -> int:
     return 0
 
 
-def cmd_install_skill(args) -> int:
+def _skill_invoke() -> str:
+    exe = shutil.which("self-reporter")
+    if exe:
+        path = Path(exe).as_posix()
+        return f'"{path}"' if " " in path else path
     root = Path(__file__).resolve().parent.parent
-    src = root / "SKILL.md"
-    if not src.is_file():
-        raise SystemExit(f"找不到 {src}")
+    return f"uv run --project {root.as_posix()} self-reporter"
+
+
+def cmd_install_skill(args) -> int:
+    src = resource_path("SKILL.md")
+    if src is None:
+        raise SystemExit("找不到 SKILL.md（安装包缺少 skill 资源）")
     skills_dir = Path(
         args.dir or os.environ.get("SELF_REPORTER_SKILLS_DIR") or (Path.home() / ".agents" / "skills")
     ).expanduser()
     target = skills_dir / "self-reporter" / "SKILL.md"
     target.parent.mkdir(parents=True, exist_ok=True)
-    text = src.read_text(encoding="utf-8").replace("{{SELF_REPORTER_ROOT}}", root.as_posix())
+    text = src.read_text(encoding="utf-8").replace("{{SELF_REPORTER_INVOKE}}", _skill_invoke())
     target.write_text(text, encoding="utf-8")
     print(f"skill: {target}")
     return 0
@@ -613,8 +633,9 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--period", choices=["day", "week"], default="day", help="day=日报，week=本周至今")
         sp.add_argument("--date", help="YYYY-MM-DD，默认今天")
 
-    sp = sub.add_parser("init", help="生成默认配置")
+    sp = sub.add_parser("init", help="生成默认配置（首次使用可指定报告目录）")
     sp.add_argument("--path", help="配置写入路径")
+    sp.add_argument("--reports-dir", help="后续报告输出目录（写入 [report].reports_dir）")
     sp.set_defaults(func=cmd_init)
 
     sp = sub.add_parser("config", help="显示生效配置")

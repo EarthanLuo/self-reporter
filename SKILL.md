@@ -13,12 +13,10 @@ metadata:
 - 脚本负责：把每个需求项和它的提交/未提交改动对应起来、算统计、排版。
 - agent 负责：判断状态口径、写"本轮推进/卡点/下一步"的叙述。
 
-CLI 根目录：`{{SELF_REPORTER_ROOT}}`
-
-下面所有命令都写成 `self-reporter`。若命令不存在，改用：
+下面所有命令都写成 `self-reporter`。若命令不在 PATH，改用：
 
 ```bash
-uv run --project {{SELF_REPORTER_ROOT}} self-reporter <子命令>
+{{SELF_REPORTER_INVOKE}} <子命令>
 ```
 
 ## 核心概念
@@ -33,6 +31,18 @@ uv run --project {{SELF_REPORTER_ROOT}} self-reporter <子命令>
 状态以清单和用户口径为准；git 证据用来支撑"有没有在动"和补漏，不用来自动判定完成。
 
 **暂不排期（`deferred`）的条目默认不汇报**：不进状态总表与分区、不计完成率，只在报告页脚注一句"另有 N 项暂不排期"。需求按编号自然序展示（R2 在 R10 之前，不按插入顺序）。
+
+## 首次使用：先定报告目录
+
+第一次使用（或 `self-reporter config` 显示报告目录为“默认，未指定”）时，先问用户：
+“后续生成的进度报告放在哪个目录？”——给两个选项：默认 `~/.self-reporter/reports`，或用户指定的目录（如项目下的 `docs/reports`）。用户选定后写入配置：
+
+```bash
+self-reporter init --reports-dir <路径>
+self-reporter config        # 确认报告目录已生效
+```
+
+用户没有偏好时保持默认，但必须先问过。配置写入后，后续 `report` / `brief` / `build` 都自动输出到该目录，不必再每次指定。
 
 ## 首次使用：建清单
 
@@ -137,7 +147,8 @@ self-reporter plan set <名字> R3 --acceptance "验收口径" --paths "tests/te
 | `guide --kind brief` | 一页简报正文骨架 |
 | `brief <名字> [--from JSON] [--body 文件\|-] [--pdf] [--force]` | 一页式进度简报（可同时导出 PDF） |
 | `export <markdown> [--out PDF] [--html-only]` | 任意 md → HTML / PDF（Edge 无头打印） |
-| `repos` / `config` | 检查仓库发现与配置 |
+| `init [--reports-dir <路径>]` | 初始化配置；首次使用用它指定报告存放目录 |
+| `repos` / `config` | 检查仓库发现、报告目录与配置 |
 | `install-skill` | 把本 SKILL.md 安装到 `~/.agents/skills/self-reporter/` |
 
 辅助（不用于需求汇报）：`digest` / `collect` / `build` 是纯 git 活动视图，按天/周看提交与增删行，适合"今天写了什么代码"这类问题。

@@ -63,6 +63,36 @@ class ConfigLookupTest(unittest.TestCase):
             self.assertNotEqual(cfg.report.data_dir, Path("D:/should-not-be-used"))
             self.assertNotIn(local, candidates)
 
+    def test_reports_dir_defaults_to_data_dir_reports(self):
+        cfg = config_mod.Config(
+            source=None, author=AuthorCfg(), scan=ScanCfg(),
+            report=ReportCfg(data_dir=Path("D:/data")),
+        )
+        self.assertEqual(cfg.reports_dir, Path("D:/data/reports"))
+
+    def test_init_reports_dir_updates_existing_config(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg_file = root / "config.toml"
+            cfg_file.write_text(
+                '# 保留注释\n[author]\nnames = ["Me"]\n\n[scan]\nroots = []\nrepos = []\n\n'
+                '[report]\ndata_dir = "D:/data"\nmax_commits_per_repo = 30\n',
+                encoding="utf-8",
+            )
+            out = io.StringIO()
+            with mock.patch.dict(os.environ, {"SELF_REPORTER_CONFIG": str(cfg_file)}):
+                with redirect_stdout(out):
+                    code = cli.main(["init", "--path", str(cfg_file),
+                                     "--reports-dir", str(root / "my-reports")])
+                cfg = config_mod.load_config()
+            self.assertEqual(code, 0)
+            self.assertEqual(cfg.reports_dir, root / "my-reports")
+            text = cfg_file.read_text(encoding="utf-8")
+            self.assertIn("# 保留注释", text)
+            self.assertIn('names = ["Me"]', text)
+            self.assertIn("报告目录:", out.getvalue())
+            self.assertIn("来自配置", out.getvalue())
+
 
 class PeriodWindowTest(unittest.TestCase):
     def test_day_window_is_local_midnight_to_midnight(self):
@@ -220,7 +250,11 @@ class IgnoreCommitsTest(unittest.TestCase):
             write(repo, "README.md", "docs\n")
             _git(repo, author="Me <me@example.com>")                      # 需要把标题改成 AOCI
             subprocess.run(["git", "-C", str(repo), "commit", "--amend", "-m",
-                            "AOCI 收尾：README 条目同步"], check=True, capture_output=True)
+                            "AOCI 收尾：README 条目同步"], check=True, capture_output=True,
+                           env=dict(os.environ, GIT_AUTHOR_NAME="Me",
+                                    GIT_AUTHOR_EMAIL="me@example.com",
+                                    GIT_COMMITTER_NAME="Me",
+                                    GIT_COMMITTER_EMAIL="me@example.com"))
             write(repo, "package-lock.json", "{}\n")
             _git(repo, author="Me <me@example.com>")                      # 只动锁文件
             start, end, _ = gitcollect.period_window(date.today(), "day")
@@ -398,6 +432,17 @@ class BuildCliTest(unittest.TestCase):
         text = report.read_text(encoding="utf-8")
         self.assertIn("1 commits", text)  # 快照里只有一条提交
         self.assertNotIn("b.txt", text)
+
+    def test_install_skill_renders_self_contained_skill(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = cli.main(["install-skill", "--dir", tmp])
+            self.assertEqual(code, 0)
+            target = Path(tmp) / "self-reporter" / "SKILL.md"
+            text = target.read_text(encoding="utf-8")
+            self.assertNotIn("{{SELF_REPORTER", text)
+            self.assertIn("self-reporter", text)
 
     def test_stale_snapshot_produces_warning(self):
         self._run("digest", "--period", "day")

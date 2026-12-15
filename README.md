@@ -15,13 +15,23 @@
 需要 Python ≥ 3.11、git。PDF 导出使用本机 Edge/Chrome 的无头打印，**没有额外依赖**。
 
 ```bash
+uv tool install self-reporter        # 装到 PATH（或 pipx install self-reporter）
+self-reporter init --reports-dir ~/reports/self-reporter   # 首次使用：指定后续报告目录
+self-reporter config                 # 检查报告目录、作者过滤与扫描范围
+self-reporter install-skill          # 把 SKILL.md 装到 ~/.agents/skills/self-reporter/
+```
+
+从源码安装：
+
+```bash
 git clone <this repo> && cd self-reporter
 uv sync
-uv run self-reporter init            # 生成 ~/.self-reporter/config.toml
-uv run self-reporter config          # 检查作者过滤与扫描范围
+uv run self-reporter init --reports-dir <报告目录>
+uv run self-reporter install-skill
 uv tool install --editable .         # 可选：把 self-reporter 装到 PATH
-uv run self-reporter install-skill   # 可选：把 SKILL.md 装到 ~/.agents/skills/
 ```
+
+`SKILL.md` 与 `config.toml` 模板随 wheel 打包，`install-skill` 不依赖源码目录；安装后的 skill 使用本机 `self-reporter` 可执行文件路径，不写死仓库位置。
 
 ## 快速开始
 
@@ -55,7 +65,7 @@ work/collect-*.json                 证据快照
 
 ## 数据与隐私
 
-- 清单、报告、笔记、快照全部只写在本机 `~/.self-reporter/`（可用 `[report] data_dir` 改），**不回传任何数据**，也不联网。
+- 清单、报告、笔记、快照全部只写在本机 `~/.self-reporter/`（可用 `[report] data_dir` 改）；报告输出目录可用 `[report] reports_dir` 单独指定（留空 = `data_dir/reports`）。**不回传任何数据**，也不联网。
 - 采集只读 git：`git log`、`git status`、`git diff --numstat`。不写仓库、不切分支、不 stash、不改 git 配置。
 - 默认忽略依赖/构建产物/IDE 元数据/锁文件/AOCI 台账文件，以及标题匹配 `[filters].ignore_commits` 的台账提交。
 - 导出 PDF 只调用本机浏览器把本地 HTML 打印成文件。

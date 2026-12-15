@@ -16,3 +16,7 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["self_reporter"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"SKILL.md" = "self_reporter/SKILL.md"
+"config.toml" = "self_reporter/config.toml"

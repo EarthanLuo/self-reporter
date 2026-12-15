@@ -17,6 +17,9 @@ max_depth = 2
 [report]
 # 笔记、清单、报告、中间数据都放在这里
 data_dir = "~/.self-reporter"
+# 进度报告（report/brief）的输出目录；留空则用 data_dir/reports
+# 首次使用建议指定成你方便查看/纳入 git 的目录，例如项目的 docs/reports
+reports_dir = ""
 # digest 中每个仓库最多列出的提交数；完整数据始终写入 JSON
 max_commits_per_repo = 30
 
