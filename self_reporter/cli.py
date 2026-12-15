@@ -322,7 +322,10 @@ def cmd_notes(args) -> int:
         return 0
     if args.notes_cmd == "list":
         day = _parse_date(args.date)
-        start, _, start_date = gitcollect.period_window(day, args.period)
+        if getattr(args, "days", None) is not None:
+            _, _, start_date = gitcollect.days_window(day, args.days)
+        else:
+            _, _, start_date = gitcollect.period_window(day, args.period)
         notes = store.load() if args.all else store.between(start_date.isoformat(), day.isoformat())
         _print_notes(notes)
         return 0
@@ -607,6 +610,11 @@ def _skill_invoke() -> str:
     return f"uv run --project {root.as_posix()} self-reporter"
 
 
+def cmd_mcp(args) -> int:
+    from . import mcp
+    return mcp.serve()
+
+
 def cmd_install_skill(args) -> int:
     src = resource_path("SKILL.md")
     if src is None:
@@ -684,6 +692,7 @@ def build_parser() -> argparse.ArgumentParser:
     n.set_defaults(func=cmd_notes)
     n = nsub.add_parser("list", help="列出窗口内笔记（含未完成待办）")
     add_window(n)
+    n.add_argument("--days", type=int, help="最近 N 天（含 date 当天）；优先于 --period")
     n.add_argument("--all", action="store_true", help="列出全部历史笔记")
     n.set_defaults(func=cmd_notes)
     n = nsub.add_parser("done", help="标记待办完成/未完成")
@@ -791,6 +800,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("install-skill", help="把 SKILL.md 安装到 agent skills 目录")
     sp.add_argument("--dir", help="skills 目录，默认 ~/.agents/skills")
     sp.set_defaults(func=cmd_install_skill)
+
+    sp = sub.add_parser("mcp", help="运行 stdio MCP 服务器（newline-delimited JSON-RPC 2.0）")
+    sp.set_defaults(func=cmd_mcp)
     return p
 
 

@@ -44,7 +44,8 @@ self_reporter/
   gitcollect.py        仓库发现、git log/numstat、工作区状态、噪音过滤
   builder.py           纯 git 活动报告（digest 之外的辅助视图）
   notes.py             随手笔记与待办（JSONL）
-  cli.py               子命令：init/config/repos/plan/status/report/guide/digest/collect/build/notes/install-skill
+  mcp.py               stdio MCP 服务器：把 CLI 子命令暴露为 MCP 工具（newline-delimited JSON-RPC 2.0）
+  cli.py               子命令：init/config/repos/plan/status/report/guide/digest/collect/build/notes/install-skill/mcp
 ```
 
 数据目录（默认 `~/.self-reporter`）：
@@ -87,7 +88,7 @@ work/collect-*.json                证据快照
 ## 修改后的验证
 
 ```bash
-uv run python -m unittest discover -s tests -t .   # 62 个用例；不要接 | tail，管道会吞掉失败退出码
+uv run python -m unittest discover -s tests -t .   # 73 个用例；不要接 | tail，管道会吞掉失败退出码
 uv run self-reporter plan show demo                 # 清单可读，条目与状态正确
 uv run self-reporter status demo --days 14          # 有证据、有快照路径、无 traceback
 set -o pipefail; uv run self-reporter report demo --force --stdout | head -40

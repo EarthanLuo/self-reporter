@@ -73,9 +73,26 @@ work/collect-*.json                 证据快照
 
 ## 命令一览
 
-`plan`（需求清单）、`status`（证据）、`report`（详细报告）、`brief`（一页简报）、`export`（md → PDF）、`guide`（摘要骨架）、`digest` / `collect` / `build`（纯 git 活动视图）、`notes`（随手笔记）、`repos` / `config` / `init` / `install-skill`。
+`plan`（需求清单）、`status`（证据）、`report`（详细报告）、`brief`（一页简报）、`export`（md → PDF）、`guide`（摘要骨架）、`digest` / `collect` / `build`（纯 git 活动视图）、`notes`（随手笔记）、`repos` / `config` / `init` / `install-skill`、`mcp`（stdio MCP 服务器）。
 
 细节与写作口径见 [SKILL.md](SKILL.md) 与 [AGENTS.md](AGENTS.md)。
+
+## MCP 服务器
+
+`self-reporter mcp` 以 stdio 传输 newline-delimited JSON-RPC 2.0，把 CLI 子命令暴露成 MCP 工具（`config`、`plan_*`、`status`、`report`、`brief`、`notes_*`、`guide` 等），不引入额外依赖。harness 支持 MCP 时可直接配置：
+
+```json
+{
+  "mcpServers": {
+    "self-reporter": {
+      "command": "self-reporter",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+从源码运行时把 `command` 换成 `uv`、`args` 换成 `["run", "self-reporter", "mcp"]` 即可。用 `uv tool install` / pipx 等方式打包安装后的 `self-reporter` 可执行文件同样支持 `self-reporter mcp` 子命令，不需要额外启动 Python 脚本。
 
 ## 结构
 
@@ -89,8 +106,9 @@ self_reporter/
   gitcollect.py 仓库发现、git 采集、噪音与台账过滤
   builder.py    纯 git 活动报告
   notes.py      随手笔记
+  mcp.py        stdio MCP 服务器（复用 CLI）
   cli.py        命令行入口
-tests/          63 个 unittest（标准库）
+tests/          73 个 unittest（标准库）
 ```
 
 ## 许可

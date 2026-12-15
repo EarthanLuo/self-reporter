@@ -19,6 +19,8 @@ metadata:
 {{SELF_REPORTER_INVOKE}} <子命令>
 ```
 
+> 若运行环境（harness）已经暴露 self-reporter 的 MCP 工具（由 `mcp` 服务器提供，如 `config` / `plan_new` / `plan_show` / `status` / `report` 等），直接调用这些工具即可，语义与下面的 CLI 命令相同，不必再走 shell；未提供 MCP 工具时使用下面的 CLI 命令。
+
 ## 核心概念
 
 | 概念 | 含义 |
@@ -150,6 +152,7 @@ self-reporter plan set <名字> R3 --acceptance "验收口径" --paths "tests/te
 | `init [--reports-dir <路径>]` | 初始化配置；首次使用用它指定报告存放目录 |
 | `repos` / `config` | 检查仓库发现、报告目录与配置 |
 | `install-skill` | 把本 SKILL.md 安装到 `~/.agents/skills/self-reporter/` |
+| `mcp` | 运行 stdio MCP 服务器（newline-delimited JSON-RPC 2.0），供 harness 直接调用工具 |
 
 辅助（不用于需求汇报）：`digest` / `collect` / `build` 是纯 git 活动视图，按天/周看提交与增删行，适合"今天写了什么代码"这类问题。
 
