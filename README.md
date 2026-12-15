@@ -41,20 +41,26 @@ uv tool install --editable .         # 可选：把 self-reporter 装到 PATH
 chmod +x self-reporter
 ```
 
-首次使用先生成配置并指定报告目录（配置写在 `~/.self-reporter/config.toml`）：
+首次使用先生成配置并指定报告目录（配置写在 `~/.self-reporter/config.toml`；`~` 在 Windows 表示 `C:\Users\你的用户名`，在 Linux 表示 `/home/你的用户名`，默认报告目录 `~/self-reporter/reports` 两个平台都可用）：
 
 ```powershell
-.\self-reporter.exe init --reports-dir D:\reports\self-reporter
+.\self-reporter.exe init --reports-dir ~/self-reporter/reports
 .\self-reporter.exe install-skill
 ```
 
-Linux 上把 `self-reporter.exe` 换成 `./self-reporter`。MCP 配置里 `command` 指向可执行文件的绝对路径（Windows 带 `.exe`，Linux 写 `self-reporter` 或绝对路径）：
+```bash
+chmod +x self-reporter
+./self-reporter init --reports-dir ~/self-reporter/reports
+./self-reporter install-skill
+```
+
+MCP 配置里 `command` 指向可执行文件的绝对路径。装在 PATH 里时两个平台都写 `self-reporter`；直接下载可执行文件时，Windows 填 `C:/Users/你的用户名/self-reporter/self-reporter.exe`，Linux 填 `/home/你的用户名/self-reporter/self-reporter`：
 
 ```json
 {
   "mcpServers": {
     "self-reporter": {
-      "command": "D:/tools/self-reporter.exe",
+      "command": "self-reporter",
       "args": ["mcp"]
     }
   }
@@ -90,18 +96,18 @@ self-reporter guide --kind brief > body.md
 self-reporter brief demo --body body.md --pdf
 ```
 
-产物默认落在 `~/.self-reporter/`：
+清单、笔记、快照默认落在 `~/.self-reporter/`，报告默认落在 `~/self-reporter/reports/`（Windows 和 Linux 都能用）：
 
 ```
 plans/<清单>.yaml                   需求清单（ID 即顺位，插入自动重编号）
-reports/<清单>/<日期>-progress.md    详细报告
-reports/<清单>/<日期>-brief.md      一页简报（同名 .html / .pdf）
 work/collect-*.json                 证据快照
+~/self-reporter/reports/<清单>/<日期>-progress.md    详细报告
+~/self-reporter/reports/<清单>/<日期>-brief.md      一页简报（同名 .html / .pdf）
 ```
 
 ## 数据与隐私
 
-- 清单、报告、笔记、快照全部只写在本机 `~/.self-reporter/`（可用 `[report] data_dir` 改）；报告输出目录可用 `[report] reports_dir` 单独指定（留空 = `data_dir/reports`）。**不回传任何数据**，也不联网。
+- 清单、报告、笔记、快照全部只写在本机 `~/.self-reporter/`（可用 `[report] data_dir` 改）；报告输出目录可用 `[report] reports_dir` 单独指定（留空 = `~/self-reporter/reports`）。**不回传任何数据**，也不联网。
 - 采集只读 git：`git log`、`git status`、`git diff --numstat`。不写仓库、不切分支、不 stash、不改 git 配置。
 - 默认忽略依赖/构建产物/IDE 元数据/锁文件/AOCI 台账文件，以及标题匹配 `[filters].ignore_commits` 的台账提交。
 - 导出 PDF 只调用本机浏览器把本地 HTML 打印成文件。

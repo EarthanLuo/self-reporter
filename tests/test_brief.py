@@ -147,7 +147,8 @@ class BriefCliTest(unittest.TestCase):
         self.config = self.root / "config.toml"
         self.config.write_text(
             "[author]\nnames = []\n\n[scan]\nroots = [\"" + self.root.as_posix() + "\"]\n"
-            "repos = []\nmax_depth = 1\n\n[report]\ndata_dir = \"" + self.data.as_posix() + "\"\n",
+            "repos = []\nmax_depth = 1\n\n[report]\ndata_dir = \"" + self.data.as_posix()
+            + "\"\nreports_dir = \"" + (self.data / "reports").as_posix() + "\"\n",
             encoding="utf-8",
         )
         plans = self.data / "plans"

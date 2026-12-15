@@ -37,7 +37,7 @@ metadata:
 ## 首次使用：先定报告目录
 
 第一次使用（或 `self-reporter config` 显示报告目录为“默认，未指定”）时，先问用户：
-“后续生成的进度报告放在哪个目录？”——给两个选项：默认 `~/.self-reporter/reports`，或用户指定的目录（如项目下的 `docs/reports`）。用户选定后写入配置：
+“后续生成的进度报告放在哪个目录？”——给两个选项：默认 `~/self-reporter/reports`，或用户指定的目录（如项目下的 `docs/reports`）。用户选定后写入配置：
 
 ```bash
 self-reporter init --reports-dir <路径>
@@ -106,7 +106,7 @@ self-reporter plan set <名字> R3 --acceptance "验收口径" --paths "tests/te
 
    `--from` 只复用证据快照，状态永远取当前清单（快照之后再改状态也会生效）。
 
-   报告落到 `~/.self-reporter/reports/<名字>/<日期>-progress.md`，结构是：概览（摘要）→ 状态总表 → 已完成 → 进行中 → 受阻 → 未开始 → 未归类改动 → 证据窗口说明。同一天重复生成加 `--force`。
+   报告落到 `~/self-reporter/reports/<名字>/<日期>-progress.md`，结构是：概览（摘要）→ 状态总表 → 已完成 → 进行中 → 受阻 → 未开始 → 未归类改动 → 证据窗口说明。同一天重复生成加 `--force`。
 
 6. **需要给老板/非技术读者时，出一页简报**
 

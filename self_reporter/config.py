@@ -56,7 +56,7 @@ class Config:
 
     @property
     def reports_dir(self) -> Path:
-        return self.report.reports_dir or (self.report.data_dir / "reports")
+        return self.report.reports_dir or (Path.home() / "self-reporter" / "reports")
 
     @property
     def work_dir(self) -> Path:

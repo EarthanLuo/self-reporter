@@ -35,7 +35,8 @@ class McpServerTest(unittest.TestCase):
         self.config.write_text(
             "[author]\nnames = []\n\n[scan]\n"
             "roots = []\nrepos = []\nmax_depth = 1\n\n"
-            f'[report]\ndata_dir = "{self.data.as_posix()}"\nmax_commits_per_repo = 30\n',
+            f'[report]\ndata_dir = "{self.data.as_posix()}"\n'
+            f'reports_dir = "{(self.data / "reports").as_posix()}"\nmax_commits_per_repo = 30\n',
             encoding="utf-8",
         )
 
@@ -110,7 +111,7 @@ class McpServerTest(unittest.TestCase):
         config_text = results[1]["content"][0]["text"]
         self.assertIn(str(self.config), config_text)
         self.assertIn(str(self.data), config_text)
-        self.assertIn("默认，未指定", config_text)
+        self.assertIn("来自配置", config_text)
 
         self.assertIn("demo.yaml", results[2]["content"][0]["text"])
         self.assertTrue((self.data / "plans" / "demo.yaml").is_file())
@@ -206,7 +207,8 @@ class NotesListDaysCliTest(unittest.TestCase):
         self.config.write_text(
             "[author]\nnames = []\n\n[scan]\n"
             "roots = []\nrepos = []\nmax_depth = 1\n\n"
-            f'[report]\ndata_dir = "{self.data.as_posix()}"\n',
+            f'[report]\ndata_dir = "{self.data.as_posix()}"\n'
+            f'reports_dir = "{(self.data / "reports").as_posix()}"\n',
             encoding="utf-8",
         )
 

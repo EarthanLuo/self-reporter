@@ -64,12 +64,12 @@ class ConfigLookupTest(unittest.TestCase):
             self.assertNotEqual(cfg.report.data_dir, Path("D:/should-not-be-used"))
             self.assertNotIn(local, candidates)
 
-    def test_reports_dir_defaults_to_data_dir_reports(self):
+    def test_reports_dir_defaults_to_home_self_reporter(self):
         cfg = config_mod.Config(
             source=None, author=AuthorCfg(), scan=ScanCfg(),
             report=ReportCfg(data_dir=Path("D:/data")),
         )
-        self.assertEqual(cfg.reports_dir, Path("D:/data/reports"))
+        self.assertEqual(cfg.reports_dir, Path.home() / "self-reporter" / "reports")
 
     def test_init_reports_dir_updates_existing_config(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -397,7 +397,8 @@ class BuildCliTest(unittest.TestCase):
         self.config.write_text(
             "[author]\nnames = []\n\n[scan]\n"
             f'roots = ["{self.root.as_posix()}"]\nrepos = []\nmax_depth = 2\n\n'
-            f'[report]\ndata_dir = "{self.data.as_posix()}"\nmax_commits_per_repo = 30\n',
+            f'[report]\ndata_dir = "{self.data.as_posix()}"\n'
+            f'reports_dir = "{(self.data / "reports").as_posix()}"\nmax_commits_per_repo = 30\n',
             encoding="utf-8",
         )
 

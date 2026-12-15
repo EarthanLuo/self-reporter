@@ -352,7 +352,8 @@ class PlanCliTest(unittest.TestCase):
         self.config.write_text(
             "[author]\nnames = []\n\n[scan]\n"
             f'roots = ["{self.root.as_posix()}"]\nrepos = []\nmax_depth = 2\n\n'
-            f'[report]\ndata_dir = "{self.data.as_posix()}"\nmax_commits_per_repo = 30\n',
+            f'[report]\ndata_dir = "{self.data.as_posix()}"\n'
+            f'reports_dir = "{(self.data / "reports").as_posix()}"\nmax_commits_per_repo = 30\n',
             encoding="utf-8",
         )
         self.req = self.root / "req.md"
