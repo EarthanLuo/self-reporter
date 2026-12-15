@@ -33,6 +33,42 @@ uv tool install --editable .         # 可选：把 self-reporter 装到 PATH
 
 `SKILL.md` 与 `config.toml` 模板随 wheel 打包，`install-skill` 不依赖源码目录；安装后的 skill 使用本机 `self-reporter` 可执行文件路径，不写死仓库位置。
 
+### 预编译可执行文件（Windows / Linux）
+
+不想装 Python 时，从 GitHub Releases 下载对应平台的单文件可执行程序：Windows 取 `self-reporter.exe`，Linux 取 `self-reporter`。Linux 下载后先加执行权限：
+
+```bash
+chmod +x self-reporter
+```
+
+首次使用先生成配置并指定报告目录（配置写在 `~/.self-reporter/config.toml`）：
+
+```powershell
+.\self-reporter.exe init --reports-dir D:\reports\self-reporter
+.\self-reporter.exe install-skill
+```
+
+Linux 上把 `self-reporter.exe` 换成 `./self-reporter`。MCP 配置里 `command` 指向可执行文件的绝对路径（Windows 带 `.exe`，Linux 写 `self-reporter` 或绝对路径）：
+
+```json
+{
+  "mcpServers": {
+    "self-reporter": {
+      "command": "D:/tools/self-reporter.exe",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+从源码构建可执行文件（PyInstaller 通过 `uv --with` 临时安装，不进入项目依赖）：
+
+```bash
+uv run --with pyinstaller python scripts/build_binary.py
+```
+
+产物在 `dist/self-reporter.exe`（Windows）或 `dist/self-reporter`（Linux）。
+
 ## 快速开始
 
 ```bash

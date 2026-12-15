@@ -30,6 +30,7 @@ uv run self-reporter report demo --from <status 输出的快照> --summary <摘�
 
 ```
 tests/                 unittest（标准库）：plan 导入与存储、路径绑定、证据匹配、进度渲染、CLI 全流程、git 采集边界
+scripts/               独立可执行文件打包（build_binary.py）、MCP 冒烟测试（smoke_mcp.py）、入口（entrypoint.py）
 config.toml            配置模板（init 复制到 ~/.self-reporter/config.toml；运行时不会被当前目录的同名文件覆盖）
 SKILL.md               skill 契约：清单、五步汇报流程、写作约束、命令速查
 AGENTS.md              本文件：项目级说明
@@ -88,7 +89,7 @@ work/collect-*.json                证据快照
 ## 修改后的验证
 
 ```bash
-uv run python -m unittest discover -s tests -t .   # 73 个用例；不要接 | tail，管道会吞掉失败退出码
+uv run python -m unittest discover -s tests -t .   # 76 个用例；不要接 | tail，管道会吞掉失败退出码
 uv run self-reporter plan show demo                 # 清单可读，条目与状态正确
 uv run self-reporter status demo --days 14          # 有证据、有快照路径、无 traceback
 set -o pipefail; uv run self-reporter report demo --force --stdout | head -40

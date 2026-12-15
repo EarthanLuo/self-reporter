@@ -602,6 +602,9 @@ def cmd_export(args) -> int:
 
 
 def _skill_invoke() -> str:
+    if getattr(sys, "frozen", False):
+        path = Path(sys.executable).resolve().as_posix()
+        return f'"{path}"' if " " in path else path
     exe = shutil.which("self-reporter")
     if exe:
         path = Path(exe).as_posix()

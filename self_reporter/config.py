@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -137,7 +138,13 @@ def load_config(required: bool = False) -> Config:
 
 
 def resource_path(name: str) -> Path | None:
-    """Locate a bundled file: wheel install (package dir) or source checkout (repo root)."""
+    """Locate a bundled file: frozen exe, wheel install (package dir) or source checkout (repo root)."""
+    if getattr(sys, "frozen", False):
+        base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+        for candidate in (base / "self_reporter" / name, base / name):
+            if candidate.is_file():
+                return candidate
+        return None
     pkg = Path(__file__).resolve().parent / name
     if pkg.is_file():
         return pkg

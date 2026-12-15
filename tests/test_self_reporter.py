@@ -4,6 +4,7 @@ import io
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -443,6 +444,37 @@ class BuildCliTest(unittest.TestCase):
             text = target.read_text(encoding="utf-8")
             self.assertNotIn("{{SELF_REPORTER", text)
             self.assertIn("self-reporter", text)
+
+    def test_skill_invoke_frozen_quotes_path_with_spaces(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "dir with space" / "self-reporter.exe"
+            exe.parent.mkdir(parents=True)
+            exe.write_text("", encoding="utf-8")
+            with mock.patch.object(sys, "frozen", True, create=True), \
+                 mock.patch.object(sys, "executable", str(exe)), \
+                 mock.patch.object(cli.shutil, "which", return_value="/should/not/use"):
+                got = cli._skill_invoke()
+            self.assertEqual(got, f'"{exe.resolve().as_posix()}"')
+
+    def test_skill_invoke_frozen_without_spaces_uses_executable_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exe = Path(tmp) / "self-reporter"
+            exe.write_text("", encoding="utf-8")
+            with mock.patch.object(sys, "frozen", True, create=True), \
+                 mock.patch.object(sys, "executable", str(exe)), \
+                 mock.patch.object(cli.shutil, "which", return_value=None):
+                got = cli._skill_invoke()
+            self.assertEqual(got, exe.resolve().as_posix())
+
+    def test_resource_path_frozen_uses_meipass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            meipass = Path(tmp)
+            target = meipass / "self_reporter" / "SKILL.md"
+            target.parent.mkdir(parents=True)
+            target.write_text("skill", encoding="utf-8")
+            with mock.patch.object(sys, "frozen", True, create=True), \
+                 mock.patch.object(sys, "_MEIPASS", str(meipass), create=True):
+                self.assertEqual(config_mod.resource_path("SKILL.md"), target)
 
     def test_stale_snapshot_produces_warning(self):
         self._run("digest", "--period", "day")
