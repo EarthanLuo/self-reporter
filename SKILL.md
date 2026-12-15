@@ -2,7 +2,7 @@
 name: self-reporter
 description: 对照需求清单做项目进度汇报：维护一份 plan.yaml（需求项/验收标准/状态/证据路径），把 git 提交与未提交改动挂到对应需求项上作为证据，生成"哪些做完了、现在做到哪、卡在哪、下一步"的中文进度报告（Markdown）。当用户说"汇报进度/对照需求说一下做到哪了/这周推进了什么/哪些没做完"，或要基于需求清单回顾项目时使用。采集与渲染由本地 CLI 完成，报告正文由 agent 撰写；不调用 LLM API。
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
 ---
 
 # self-reporter
